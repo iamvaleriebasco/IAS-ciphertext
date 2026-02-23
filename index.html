@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Caesar Cipher</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Share Tech Mono', monospace;
+            background: #050f05;
+            color: #00ff41;
+            min-height: 100vh;
+            padding: 40px 20px;
+        }
+
+        h1 {
+            text-align: center;
+            font-size: clamp(1.8rem, 4vw, 3rem);
+            letter-spacing: 8px;
+            text-transform: uppercase;
+            color: #00ff41;
+            text-shadow: 0 0 10px #00ff41, 0 0 30px #00aa2a;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            font-size: 0.75rem;
+            letter-spacing: 4px;
+            color: #00aa2a;
+            margin-bottom: 28px;
+        }
+
+        /* Info Card */
+        .info-card {
+            display: flex;
+            justify-content: center;
+            gap: 0;
+            flex-wrap: wrap;
+            max-width: 720px;
+            margin: 0 auto 36px;
+            border: 1px solid rgba(0, 255, 65, 0.3);
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 0 16px rgba(0, 255, 65, 0.07);
+        }
+
+        .info-item {
+            flex: 1;
+            min-width: 180px;
+            padding: 14px 20px;
+            border-right: 1px solid rgba(0, 255, 65, 0.15);
+            background: #0a180a;
+        }
+
+        .info-item:last-child { border-right: none; }
+
+        .info-key {
+            font-size: 0.6rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: #00aa2a;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 0.85rem;
+            color: #00ff41;
+            letter-spacing: 1px;
+        }
+
+        /* Main Layout */
+        .wrapper {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .container {
+            background: #0a180a;
+            border: 1px solid rgba(0, 255, 65, 0.4);
+            border-radius: 8px;
+            padding: 30px;
+            width: 100%;
+            max-width: 480px;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.08);
+        }
+
+        h2 {
+            font-size: 0.85rem;
+            letter-spacing: 5px;
+            text-transform: uppercase;
+            color: #00ff41;
+            text-shadow: 0 0 8px #00ff41;
+            margin-bottom: 24px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid rgba(0, 255, 65, 0.2);
+        }
+
+        label {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #00aa2a;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        textarea, select {
+            width: 100%;
+            background: #050f05;
+            border: 1px solid rgba(0, 255, 65, 0.25);
+            border-radius: 5px;
+            color: #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.95rem;
+            padding: 11px 13px;
+            margin-bottom: 18px;
+            outline: none;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            appearance: none;
+        }
+
+        textarea {
+            height: 105px;
+            resize: vertical;
+            line-height: 1.6;
+        }
+
+        textarea::placeholder { color: rgba(0, 255, 65, 0.2); }
+
+        textarea:focus, select:focus {
+            border-color: #00ff41;
+            box-shadow: 0 0 8px rgba(0, 255, 65, 0.3);
+        }
+
+        select {
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='%2300ff41' d='M5 6L0 0h10z'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 13px center;
+            padding-right: 36px;
+        }
+
+        select option {
+            background: #050f05;
+            color: #00ff41;
+        }
+
+        button {
+            width: 100%;
+            background: rgba(0, 255, 65, 0.08);
+            border: 1px solid #00ff41;
+            color: #00ff41;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            padding: 13px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-bottom: 22px;
+            transition: background 0.2s, box-shadow 0.2s;
+        }
+
+        button:hover {
+            background: rgba(0, 255, 65, 0.15);
+            box-shadow: 0 0 14px rgba(0, 255, 65, 0.35);
+        }
+
+        button:active { opacity: 0.8; }
+
+        h3 {
+            font-size: 0.7rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: #00ccaa;
+            margin-bottom: 8px;
+        }
+
+        .result-area {
+            border-color: rgba(0, 204, 170, 0.3) !important;
+            color: #00ffcc !important;
+        }
+
+        .result-area:focus {
+            border-color: #00ffcc !important;
+            box-shadow: 0 0 8px rgba(0, 255, 204, 0.25) !important;
+        }
+
+        .footer {
+            text-align: center;
+            margin-top: 40px;
+            font-size: 0.65rem;
+            letter-spacing: 3px;
+            color: rgba(0, 255, 65, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .wrapper { flex-direction: column; align-items: center; }
+            .info-card { flex-direction: column; }
+            .info-item { border-right: none; border-bottom: 1px solid rgba(0, 255, 65, 0.15); }
+            .info-item:last-child { border-bottom: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Caesar Cipher</h1>
+
+    <!-- Info Card -->
+    <div class="info-card" style="text-align: center;">
+        <div class="info-item">
+            <div class="info-key">Name</div>
+            <div class="info-value">Valerie Agno BSIT-3</div>
+        </div>
+
+        <div class="info-item" style="text-align: center;">
+            <div class="info-key">Course</div>
+            <div class="info-value">IAS 01</div>
+        </div>
+
+        <div class="info-item" style="text-align: center;">
+            <div class="info-key">Instructor</div>
+            <div class="info-value">Engr. Ricardo Rosco</div>
+        </div>
+        
+    </div>
+
+    <div class="wrapper">
+
+        <div class="container">
+            <h2>Encryption</h2>
+
+            <label for="encryptText">Plaintext</label>
+            <textarea id="encryptText" placeholder="Type your message here..."></textarea>
+
+            <label for="encryptShift">Shift Value</label>
+            <select id="encryptShift">
+                <script>
+                    for (let i = 1; i <= 26; i++) {
+                        document.write(`<option value="${i}"${i === 0 ? ' selected' : ''}>${i}</option>`);
+                    }
+                </script>
+            </select>
+
+            <button onclick="encrypt()">Encrypt</button>
+
+            <h3>Output</h3>
+            <textarea id="encryptResult" class="result-area" readonly placeholder="Result will appear here..."></textarea>
+        </div>
+
+        <div class="container">
+            <h2>Decryption</h2>
+
+            <label for="decryptText">Ciphertext</label>
+            <textarea id="decryptText" placeholder="Paste encrypted message here..."></textarea>
+
+            <label for="decryptShift">Shift Value</label>
+            <select id="decryptShift">
+                <script>
+                    for (let i = 1; i <= 26; i++) {
+                        document.write(`<option value="${i}"${i === 0 ? ' selected' : ''}>${i}</option>`);
+                    }
+                </script>
+            </select>
+
+            <button onclick="decrypt()">Decrypt</button>
+
+            <h3>Output</h3>
+            <textarea id="decryptResult" class="result-area" readonly placeholder="Result will appear here..."></textarea>
+        </div>
+
+    </div>
+
+    
+
+    <script>
+        function caesarCipher(text, shift, mode) {
+            let result = "";
+            if (mode === "decrypt") shift = (26 - shift) % 26;
+            for (let i = 0; i < text.length; i++) {
+                let char = text[i];
+                if (char.match(/[a-z]/i)) {
+                    let code = text.charCodeAt(i);
+                    let base = (char === char.toUpperCase()) ? 65 : 97;
+                    result += String.fromCharCode(((code - base + shift) % 26) + base);
+                } else {
+                    result += char;
+                }
+            }
+            return result;
+        }
+
+        function encrypt() {
+            let text = document.getElementById("encryptText").value;
+            let shift = parseInt(document.getElementById("encryptShift").value);
+            if (text.trim() === "") { alert("Please enter text to encrypt."); return; }
+            document.getElementById("encryptResult").value = caesarCipher(text, shift, "encrypt");
+        }
+
+        function decrypt() {
+            let text = document.getElementById("decryptText").value;
+            let shift = parseInt(document.getElementById("decryptShift").value);
+            if (text.trim() === "") { alert("Please enter text to decrypt."); return; }
+            document.getElementById("decryptResult").value = caesarCipher(text, shift, "decrypt");
+        }
+    </script>
+
+</body>
+</html>
